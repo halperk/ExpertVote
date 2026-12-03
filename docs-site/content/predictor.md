@@ -39,9 +39,9 @@ same thing by hand if you want to see the effect immediately.
 
 ## The window
 
-The predictor only looks at questions whose voting closes between **28 August and 11
-September 2026**. Anything outside that is ignored entirely, so leftover test questions from
-before the semester cannot contaminate the run.
+The predictor only looks at questions whose voting closes between **31 August 2026, 08:00
+and 10 September 2026, 24:00** (Zurich time). Anything outside that is ignored entirely, so
+leftover test questions from before the semester cannot contaminate the run.
 
 Planned horizons are **9 SMI questions** (trading days) and **11 YouTube questions** (every
 day). Nothing breaks if the real number differs; the count on the page just reads "N rounds
@@ -97,10 +97,33 @@ past results, with its parameters chosen in advance. Two consequences you will r
   the round number. Delete a bad question *before* its deadline — after that, its result is
   part of the run's history.
 
-The expert pool is frozen the first time voting closes: everyone with an account at that
-moment is an expert for the whole window. Students who register later vote normally and their
-answers count for them, but they are not in the predictor — the cohort size feeds the learning
-rate and every bound, so it must not drift.
+The expert pool is frozen by the **first tick**, against the **end of the window**: everyone
+whose account existed by the window's close is an expert for the whole run, and days before
+they registered are filled like any other missing vote. Students who register after the window
+vote normally, but they are not in the predictor — the cohort size feeds the learning rate and
+every bound, so it must not drift.
+
+That is why the predictor cron stays **disabled until the window has closed**. A tick fired
+while registrations are still open freezes the pool early and silently drops everyone who joins
+afterwards.
+
+## Finalizing the season
+
+Once the window has closed and its questions have resolved, run the predictor once:
+
+1. **Take a backup** — see [Semester reset → Backing up
+   first](semester-reset.html#backing-up-first). The tick writes to an append-only ledger;
+   there is no undo.
+2. **Check the config while you still can.** On `/admin/predictor`, the config chips show the
+   window, the planned horizon and the rate. If the series is not yet locked, this is the
+   last moment `POST /admin/predictor/season` can change them.
+3. **Click Run tick now** — once. It drives both series: commits every round in deadline
+   order, freezes the pool, and scores every round whose question has resolved.
+4. **Check both series** with the SMI / YouTube switch: rounds scored against planned, no
+   **✗ violated** badge, and the real-vote share in the Votes column.
+
+The cron job is only worth enabling afterwards if a round is still unscored — a YouTube race
+left pending on an exact tie, for instance. Otherwise there is nothing left for it to do.
 
 ## Students who did not vote
 
