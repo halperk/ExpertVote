@@ -9,7 +9,7 @@ export const site = {
   shortTitle: 'Operator Handbook',
   description:
     'Everything you need to run the ETH Expert Algorithm voting app for a semester: daily operations, the admin console, cron setup, deployment, and lecture day.',
-  repo: 'https://github.com/', // set to the real repo URL if you have one
+  repo: 'https://github.com/Nengeldir/AlgoExpert', // update if the repository is transferred
 }
 
 export const nav = [

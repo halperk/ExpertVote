@@ -35,8 +35,8 @@ Fastify would otherwise reject outright — so you do not have to make the sched
 |---|---|---|---|
 | SMI — create | `/admin/smi/daily` | `0 7 * * 1-5` | 08:00 CET, weekdays |
 | SMI — resolve | `/admin/smi/resolve` | `30 16 * * 1-5` | 17:30 UTC = 18:30 CET, weekdays |
-| YouTube — tick | `/admin/youtube/resolve` | `*/15 * * * *` | Every 15 minutes, all week |
-| Notify — new questions | `/admin/notifications/dispatch` | `*/15 * * * *` | Every 15 minutes, all week |
+| YouTube — tick | `/admin/youtube/resolve` | `*/5 * * * *` | Every 5 minutes, all week |
+| Notify — new questions | `/admin/notifications/dispatch` | `*/5 * * * *` | Every 5 minutes, all week |
 | Predictor — tick | `/admin/predictor/tick` | `*/5 * * * *` | Every 5 minutes — **paused until the season window has closed**, see below |
 
 Prefix each path with your backend's public URL, e.g.
@@ -63,18 +63,18 @@ YouTube question *creation* stays manual on purpose; see
 
 cron-job.org accounts are free and personal — the jobs hold nothing but a URL and a token,
 so a successor can recreate them in ten minutes on their own account. See
-[Handover](handover.html#3-what-the-successor-recreates).
+[Handover](handover.html#4-what-the-successor-recreates).
 
 1. **Sign up** at [cron-job.org](https://cron-job.org) and confirm the address. Use one you
    will still read next semester; it is where failure alerts go.
 2. **Console → CREATE CRONJOB.**
 3. **Title** — name it for what it does, not for the URL: `SMI create`, `SMI resolve`,
-   `YouTube tick`, `Notify`. In six months you will be reading this list while something is
+   `YouTube tick`, `Notify`, `Predictor tick`. In six months you will be reading this list while something is
    broken.
 4. **URL** — the backend's public URL plus the path, e.g.
    `https://your-backend.up.railway.app/admin/smi/daily`. It must be `https`.
 5. **Execution schedule** — pick the times from the table above. The editor is a grid of
-   minutes/hours/days rather than a cron string; for the two five-minute jobs there is a
+   minutes/hours/days rather than a cron string; for the three five-minute jobs there is a
    ready-made *Every 5 minutes* option. **Set the time zone to `Europe/Zurich`** — see
    below.
 6. **Advanced** — this section is collapsed by default and contains the two settings that
@@ -151,8 +151,9 @@ forgotten.
 
 Do this immediately after setup rather than discovering a problem a week in.
 
-**1. Call each endpoint by hand.** All four return `200` with a `log` array describing
-what they did:
+**1. Call each endpoint by hand** — except the predictor tick, whose first call freezes
+the expert pool (see the warning above). The other four return `200` with a `log` array
+describing what they did:
 
 ```bash
 curl -X POST https://your-backend.up.railway.app/admin/smi/daily \

@@ -199,7 +199,9 @@ Non-voters get a **seeded** coin flip (`seededFill` hashes seed+question+pseudon
 
 **Vite proxy:** in dev, `/api` and `/admin` requests are proxied to `http://localhost:3000` so there are no CORS issues and `VITE_API_URL` can be left empty.
 
-**PWA:** `public/manifest.json` and `public/sw.js` are scaffolded but the service worker is not registered — push notification logic is deferred to a future iteration.
+**PWA:** `public/manifest.json` and `public/sw.js` are live — `main.tsx` registers the service worker on load, and it handles web push (see **Web push** above).
+
+**Production:** frontend `https://www.expertvote.ch`, handbook `https://docs.expertvote.ch`, backend `https://expert-algobackend-production.up.railway.app`. Account ownership and handover steps: `docs-site/content/handover.md`.
 
 ### Key design decisions
 

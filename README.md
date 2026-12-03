@@ -16,7 +16,7 @@ Students vote daily on binary prediction questions; the data is analyzed live in
 > |---|---|
 > | 🗓️ **[Daily operations](docs-site/content/daily-operations.md)** | What happens by itself each day, and the one thing that needs you |
 > | 🎛️ **[Admin console](docs-site/content/admin-console.md)** | Every control, and what it does |
-> | ⏱️ **[Cron setup](docs-site/content/cron-setup.md)** | The four scheduled jobs, step by step on cron-job.org |
+> | ⏱️ **[Cron setup](docs-site/content/cron-setup.md)** | The five scheduled jobs, step by step on cron-job.org |
 > | 🔑 **[External services](docs-site/content/external-services.md)** | YouTube API key, Resend email, push keys — and their free-tier limits |
 > | 🚀 **[Deployment](docs-site/content/deployment.md)** | Railway services, volumes, environment variables |
 > | 🧯 **[Troubleshooting](docs-site/content/troubleshooting.md)** | When no question appeared this morning |
@@ -222,7 +222,7 @@ curl -H "Authorization: Bearer dev-admin-token" http://localhost:3000/admin/ques
 
 ## Automated Question Lifecycle (Production)
 
-In production on Railway, there are no in-process timers — the container can sleep between requests. Instead, four HTTP cron jobs on [cron-job.org](https://cron-job.org) (free) drive question creation, resolution, and participant notification.
+In production on Railway, there are no in-process timers — the container can sleep between requests. Instead, five HTTP cron jobs on [cron-job.org](https://cron-job.org) (free) drive question creation, resolution, and participant notification.
 
 ### How to set up on cron-job.org
 
@@ -240,6 +240,7 @@ In production on Railway, there are no in-process timers — the container can s
 | SMI — resolve question | `POST /admin/smi/resolve` | `30 16 * * 1-5` | 17:30 UTC = 18:30 CET Mon–Fri |
 | YouTube — race tick | `POST /admin/youtube/resolve` | `*/5 * * * *` | Every 5 minutes |
 | Notify — new questions | `POST /admin/notifications/dispatch` | `*/5 * * * *` | Every 5 minutes |
+| Predictor — tick | `POST /admin/predictor/tick` | `*/5 * * * *` | Every 5 minutes — **disabled until the season window has closed** |
 
 **SMI timezone:** the schedules above are UTC, but Switzerland uses CET (UTC+1) in winter and CEST (UTC+2) in summer (late March – late October). cron-job.org gives each job its own time zone, so set the two SMI jobs to `Europe/Zurich` and schedule them at 08:00 / 17:30 local — then they follow the change by themselves. On a scheduler without that setting, keep both UTC variants (`0 6` / `30 15` as well) active year-round; every endpoint is idempotent, so the call at the "wrong" hour does nothing.
 
@@ -251,6 +252,7 @@ In production on Railway, there are no in-process timers — the container can s
 - **`/admin/smi/resolve`** — fetches the day's closing price and resolves the question as A (higher) or B (flat/lower). Waits until after 18:00 Zurich for today's question. Skips if market data is not yet available. Removes past questions with no data at all, which is almost always a public holiday.
 - **`/admin/youtube/resolve`** — a **tick**, not a one-shot resolve. Each call snapshots baseline view counts for races whose 12:00 window has just opened, and closes out races whose 24:00 window has ended. Both halves are idempotent, which is why it runs every 5 minutes: a tighter interval keeps the real measured window closer to the nominal 12 hours. Exact ties are left pending and retried on the next tick.
 - **`/admin/notifications/dispatch`** — emails every participant who has email notifications enabled (the default) that a question is open, one message per recipient so no address is exposed to anyone else. It announces questions that are visible (`published_at <= now`) and still open (`deadline > now`), then stamps `questions.notified_at` so repeat calls send nothing. A question published more than 24 h ago is marked and skipped rather than announced late — that is what keeps a first deployment or a cron outage from blasting stale mail. Needs `RESEND_API_KEY`; without it the recipients are logged instead.
+- **`/admin/predictor/tick`** — commits the live Expert Algorithm's prediction for each resolved deadline and scores it, separately for the SMI and YouTube series. Its first call freezes the season configuration and the expert pool for good, so the job stays disabled until registrations and the season window have closed — see [Operator Handbook → Live predictor](docs-site/content/predictor.md).
 
 ### YouTube question creation (manual)
 

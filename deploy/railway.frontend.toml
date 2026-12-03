@@ -10,7 +10,7 @@ dockerfilePath = "Dockerfile.frontend.railway"
 # OR hardcode it here under [build.args] once you know the backend URL:
 #
 # [build.args]
-# VITE_API_URL = "https://algoexpert-backend-production.up.railway.app"
+# VITE_API_URL = "https://expert-algobackend-production.up.railway.app"
 
 [deploy]
 restartPolicyType = "on_failure"
