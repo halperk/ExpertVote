@@ -15,7 +15,7 @@ the row gets fixed.
 
 | Asset | Where | Value |
 |---|---|---|
-| Repository | GitHub | `github.com/Nengeldir/AlgoExpert` — see [step 2](#2-the-github-repository) |
+| Repository | GitHub | [github.com/Nengeldir/AlgoExpert](https://github.com/Nengeldir/AlgoExpert) — see [step 2](#2-the-github-repository) |
 | Railway project | Railway | _(fill in: project name, owning account)_ — three services: backend, frontend, docs |
 | Backend URL | Railway | `https://expert-algobackend-production.up.railway.app` (no custom domain) |
 | Frontend URL | Railway | `https://www.expertvote.ch` (Railway hostname `expert-algofrontend-production.up.railway.app`) |
