@@ -16,15 +16,15 @@ the row gets fixed.
 | Asset | Where | Value |
 |---|---|---|
 | Repository | GitHub | [github.com/Nengeldir/AlgoExpert](https://github.com/Nengeldir/AlgoExpert) — see [step 2](#2-the-github-repository) |
-| Railway project | Railway | _(fill in: project name, owning account)_ — three services: backend, frontend, docs |
+| Railway project | Railway | Project ID `88a15344-306b-4caf-bf0b-7e08e0aa683a` — three services: backend, frontend, docs |
 | Backend URL | Railway | `https://expert-algobackend-production.up.railway.app` (no custom domain) |
 | Frontend URL | Railway | `https://www.expertvote.ch` (Railway hostname `expert-algofrontend-production.up.railway.app`) |
 | Docs URL | Railway | `https://docs.expertvote.ch` — this handbook |
 | Custom domain | Infomaniak | `expertvote.ch` — records in [step 3](#how-it-is-wired) |
 | `ADMIN_TOKEN` | Railway variables | Never write it here — hand it over separately |
 | Cron jobs | cron-job.org | 5 jobs, see [Cron setup](cron-setup.html). Predictor tick enabled? _(fill in)_ |
-| YouTube key | Google Cloud | _(fill in: project name, not the key)_ |
-| Email | Resend | Sending domain `expertvote.ch` (verified on the apex, not a `mail.` subdomain). Team: _(fill in)_ |
+| YouTube key | Google Cloud | Not handed over — the successor creates their own ([step 4](#4-what-the-successor-recreates)) |
+| Email | Resend | Sending domain `expertvote.ch` (verified on the apex, not a `mail.` subdomain). Not handed over — the successor sets up their own account ([step 4](#moving-resend-to-the-successor)) |
 
 > **Danger:** Do not commit the admin token, the JWT secret, or any API key to the
 > repository — including into this table. Hand secrets over in person, or through a
@@ -226,7 +226,7 @@ knowledge that they exist.
 |---|---|---|
 | Google Cloud / YouTube key | Create fresh on their own Google account | [External services](external-services.html#youtube-data-api-key) |
 | cron-job.org | Create an account, recreate the five jobs | [Cron setup](cron-setup.html#creating-the-jobs-step-by-step) |
-| Resend | Join your team, claim the domain, or start fresh | [External services](external-services.html#handing-resend-over) |
+| Resend | Start fresh on their own account — in the order [below](#moving-resend-to-the-successor) | [External services](external-services.html#handing-resend-over) |
 | VAPID keypair | **Do not regenerate** — keep the existing values | [External services](external-services.html#the-vapid-keypair) |
 
 Delete your own YouTube key and cron-job.org jobs once theirs are confirmed working. Two
@@ -235,6 +235,29 @@ but it doubles the noise and leaves your account holding a live admin token.
 
 When recreating the predictor job, copy its **enabled/disabled state** from yours, not
 just its URL — see [State of the live predictor](#state-of-the-live-predictor).
+
+### Moving Resend to the successor
+
+`expertvote.ch` is verified in the outgoing maintainer's Resend team, and Resend lets a
+domain be verified in only one team at a time. So the order is fixed:
+
+1. **Them:** create a Resend account (free tier is enough — check the
+   [daily cap](external-services.html#the-free-tier-and-why-it-matters-here) against the
+   cohort size).
+2. **You:** *Domains → expertvote.ch → Delete* in your team. **Email stops working from
+   here** until step 5 — password resets and question announcements fail. Pick a day with
+   no question running, or do steps 2–5 in one sitting.
+3. **Them:** *Domains → Add Domain* → `expertvote.ch`. Resend shows a fresh set of records.
+4. **Them:** in the Infomaniak DNS zone, replace the `send` `MX`/`TXT` and
+   `resend._domainkey` `TXT` records with the new values (the DKIM key changes; the old
+   one is now dead). Click **Verify** in Resend.
+5. **Them:** create an API key (*Sending access*) and set it as `RESEND_API_KEY` on the
+   Railway backend. `EMAIL_FROM` stays as it is — the domain did not change. Railway
+   redeploys automatically.
+6. **Them:** confirm with a real password reset to a real address.
+
+Step 4 needs DNS access, so do this **after** the [domain transfer](#3-the-domain) — or
+you make the DNS edit yourself while you still hold the zone.
 
 ### Personal addresses that outlive you
 
